@@ -1,8 +1,13 @@
-"""Preview Buzzroom merges from headerless Sheets value arrays. No remote writes."""
+"""Preview general rubric merges or legacy Buzzroom Sheets input offline."""
 import json
 import re
 import sys
 from decimal import Decimal, InvalidOperation
+
+if __package__:
+    from . import rubric
+else:
+    import rubric
 
 
 def field(row, index):
@@ -52,6 +57,15 @@ def show(value):
 
 def number_json(value):
     return int(value) if value == int(value) else float(value)
+
+
+def unique_keys(pairs):
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError(f"Duplicate JSON key: {key}")
+        record[key] = value
+    return record
 
 
 def review_state(task, marks):
@@ -140,6 +154,10 @@ def merge_row(code, row, sources):
 
 
 def plan(data):
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object")
+    if "rubric" in data or "reviewers" in data:
+        return rubric.plan(data)
     summary = index_rows(data["summary"], "评分汇总")
     sources = [index_rows(data[key], key) for key in ("teacher1", "teacher2")]
     result = {"rows": [], "blocked": {}, "unmatched": {}}
@@ -159,7 +177,7 @@ def plan(data):
 
 if __name__ == "__main__":
     try:
-        output = plan(json.load(sys.stdin))
+        output = plan(json.load(sys.stdin, object_pairs_hook=unique_keys))
         print(json.dumps(output, ensure_ascii=False, default=number_json, allow_nan=False))
     except (KeyError, ValueError, TypeError) as error:
         sys.exit(f"请核对输入：{error}")
