@@ -1,0 +1,4 @@
+interface:
+  display_name: "Buzzroom 评分合并"
+  short_description: "按匿名编号合并两份盲审评分，核算加分并整理五点式学员邮件"
+  default_prompt: "用 $buzzroom-score-merge 合并本批次两份盲审评分，更新汇总表和 Q 列学员反馈，并核对补评和缺分。"
